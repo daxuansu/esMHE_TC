@@ -1,0 +1,55 @@
+project:
+  name: TC_GNSS_INS
+  description: Clean tightly-coupled GNSS/INS workspace.
+
+data:
+  imu_path: ./data/HK2019/UrbanNav-HK-Data20190428/IMU-Reference UrbanNav-HK-Data20190428/imu.csv
+  truth_path: ./data/HK2019/UrbanNav-HK-Data20190428/IMU-Reference UrbanNav-HK-Data20190428/reference.csv
+  gnss_raw_path: ./data/HK2019/cpp_frontend/gnss_raw.csv
+  doppler_path: ./data/HK2019/cpp_frontend/doppler_velocity.csv
+  imu_param_path: ./data/HK2019/UrbanNav-HK-Data20190428/xsens_imu_param.yaml
+  output_dir: ./outputs
+
+process:
+  start_time: 46699.0
+  end_time: -1
+  imu_rate_hz: 100
+
+initial_state:
+  position_blh_deg_m: [22.301155545, 114.179000313, 6.613695497]
+  velocity_ned_mps: [0.003768520, -0.007898935, 0.006062907]
+  attitude_rpy_deg: [-1.295129518, 0.292010372, 228.019929379]
+  gyro_bias_dph: [0.0, 0.0, 0.0]
+  acc_bias_mgal: [0.0, 0.0, 0.0]
+
+initial_std:
+  position_ned_m: [30.0, 30.0, 30.0]  # fallback only; primary source is first-epoch WLS covariance
+  velocity_ned_mps: [1.0, 1.0, 1.0]
+  attitude_rpy_deg: [5.0, 5.0, 10.0]
+  gyro_bias_dph: [50.0, 50.0, 50.0]
+  acc_bias_mgal: [250.0, 250.0, 250.0]
+  clock_bias_gps_m: 1000000.0  # fallback only; primary source is first-epoch WLS covariance
+  clock_bias_bds_m: 1000000.0  # fallback only; primary source is first-epoch WLS covariance
+  clock_drift_gps_mps: 100.0   # fallback only; primary source is WLS clock sequence
+  clock_drift_bds_mps: 100.0   # fallback only; primary source is WLS clock sequence
+
+initialization:
+  attitude_source: reference_initial
+  use_config_attitude: true
+
+imu:
+  use_official_yaml: true
+  lever_arm_b_m: [0.0, 0.0, 0.0]
+
+gnss:
+  systems: [G, C]
+  min_sats: 5
+  weight_model: gogps_elevation_snr
+  use_preprocessed: true
+  use_doppler: true
+  init_from_wls: true
+
+filter:
+  mode: TC_EKF
+  use_imu_scale_state: false
+  use_clock_drift_state: false

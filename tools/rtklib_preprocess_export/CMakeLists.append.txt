@@ -1,0 +1,30 @@
+# Append this block to a GraphGNSSLib/global_fusion-style catkin CMakeLists.txt
+# after the RTKLIB libraries have been declared.
+#
+# It builds a thin offline exporter that calls the same GraphGNSSLib-modified
+# RTKLIB postpos()/pntpos.cpp chain and writes CSV files when
+# ESMHE_RTKLIB_EXPORT_DIR is set.
+
+add_executable(rtklib_preprocess_export_node
+    ${CMAKE_CURRENT_SOURCE_DIR}/tools/rtklib_preprocess_export/rtklib_preprocess_export.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/GraphGNSSLib_RTKLIB/src/rtkpos.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/GraphGNSSLib_RTKLIB/src/postpos.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/GraphGNSSLib_RTKLIB/src/ppp.c
+)
+
+target_include_directories(rtklib_preprocess_export_node PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/third_party/GraphGNSSLib_RTKLIB/src
+)
+
+target_link_libraries(rtklib_preprocess_export_node
+    ${catkin_LIBRARIES}
+    ${CERES_LIBRARIES}
+    convkml convrnx datum download ephemeris geoid ionex lambda
+    options pntpos postpos ppp_ar ppp preceph qzslex rcvraw rinex
+    rtcm rtcm2 rtcm3 rtcm3e rtkcmn rtkpos rtksvr sbas solution
+    stream streamsvr tle
+    libGeographiccc
+)
+
+add_dependencies(rtklib_preprocess_export_node nlosExclusion_gencpp)

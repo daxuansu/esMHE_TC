@@ -1,0 +1,83 @@
+project:
+  name: TC_GNSS_INS_compare_HK2019
+  description: Dataset-specific tightly-coupled EKF/MHE comparison configuration.
+
+run:
+  output_dir: ./outputs/tc_ekf_mhe_compare_cpp_frontend
+  skip_run: false
+  continue_on_failure: false
+  max_epochs:
+  profile_mhe_timing: false
+
+datasets:
+  - name: HK2019
+    enabled: true
+    config: ./config/tc_gins.yaml
+
+tc:
+  estimator: tc_ekf_mhe
+  methods: [EKF, MHE]
+  systems: [G, C]
+  window_size: 10
+
+common_args:
+  systems: [G, C]
+  pr_use_paper_weight: true
+  pr_use_paper_covariance: true
+  pr_use_cn0_elevation_weight: true
+  pr_sigma_scale: 1.0
+  pr_base_sigma_m: 5.0
+  pr_min_elevation_deg: 15.0
+  pr_reference_cn0_dbhz: 45.0
+  pr_min_cn0_dbhz: 20.0
+  pr_max_cn0_sigma_scale: 10.0
+  pr_paper_weight_f: 10.0
+  pr_paper_weight_t: 45.0
+  pr_paper_weight_a: 30.0
+  pr_paper_weight_slope: 32.0
+  pr_use_residual_adaptive_weight: true
+  pr_residual_adaptive_threshold_sigma: 3.0
+  gnss_min_elevation_deg: 0.0
+  gnss_postfit_reject_m: 0.0
+  gnss_qc_iterations: 2
+  imu_time_tolerance: 0.002
+  max_ref_dt: 0.51
+  init_align_duration_s: 5.0
+  init_yaw_speed_threshold_mps: 1.0
+  init_static_yaw_std_deg: 90.0
+  init_moving_yaw_std_deg: 10.0
+  init_roll_pitch_std_deg: 5.0
+  init_fallback_velocity_std_mps: 3.0
+
+tc_ekf:
+  args:
+    initial_position_std_m: 30.0
+    initial_clock_std_m: 1000000.0
+    clock_bias_rw_m_sqrt_s: 0.0
+    doppler_cov_scale: 25.0
+    doppler_max_res_norm: 10.0
+
+tc_mhe:
+  selected_from: ./outputs/tc_mhe_param_scan_coarse24/HK2019/best_by_score.csv
+  selected_score: score_main
+  selected_case: case_016
+  args:
+    window_size: 10
+    max_nfev: 20
+    doppler_between_sigma_mps: 1.0
+    mhe_use_doppler_direct_velocity: false
+    mhe_motion_position_std_m: 0.5
+    mhe_motion_velocity_std_mps: 0.3
+    mhe_motion_attitude_std_deg: 2.0
+    mhe_gyro_bias_rw_std_radps_sqrt_s: 0.0001
+    mhe_accel_bias_rw_std_mps2_sqrt_s: 0.01
+    mhe_clock_bias_rw_std_m_sqrt_s: 1000000.0
+    reset_prior_on_failure: true
+    pr_robust_loss: none
+    loss: linear
+    use_analytic_jac: true
+    use_jac_sparsity: true
+    xtol: 1.0e-6
+    ftol: 1.0e-6
+    gtol: 1.0e-6
+    schur_damping: 1.0e-9
